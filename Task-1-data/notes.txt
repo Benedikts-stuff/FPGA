@@ -42,4 +42,4 @@
     - Total BOPS und Total weight bits: Kann man mit onnx tool direkt bestimmtn mit "qonnx-inference-cost models/<name>.onnx --preprocess=True --discount-sparsity=False"
     - Latenz: python test.py --model models/<name>.onnx --samples -1
 
-- Während das FP32-CNN die höchste Test-Genauigkeit erreicht (96,30 %), erzielen die quantisierten MLP-Modelle (W8A8, W4A4, W2A2) weiterhin über 84 % Genauigkeit bei bis zu 4.975× weniger BOPS und rund 33× geringerem Gewichtsspeicher (bis 55 KB), wohingegen die gemessene CPU-Latenz wegen fehlender Sub-Byte-Hardwareunterstützung und QONNX-Interpreter-Overhead nahezu konstant bleibt (~19,5–20,1 ms).
+- Während das FP32-CNN die höchste Test-Genauigkeit erreicht (96,30 %), erzielen die quantisierten MLP-Modelle (W8A8, W4A4, W2A2) weiterhin über 84 % Genauigkeit bei bis zu 4.975x weniger BOPS und rund 33x geringerem Gewichtsspeicher (bis 55 KB), wohingegen die gemessene CPU-Latenz wegen fehlender Sub-Byte-Hardwareunterstützung und QONNX-Interpreter-Overhead nahezu konstant bleibt (~19,5–20,1 ms).

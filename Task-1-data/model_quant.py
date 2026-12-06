@@ -17,6 +17,8 @@ class KWS(Module):
     def __init__(self, weight_bit_width=4, act_bit_width=4):
         super(KWS, self).__init__()
         # TODO: Your model definition here:
+
+        # nehme ein normales MLP weil einfacher zu quantisieren.
         self.in_quant = qnn.QuantIdentity(bit_width=8, return_quant_tensor=True)
         self.fc0 = qnn.QuantLinear(490, 256, weight_bit_width=weight_bit_width, bias=False)
         self.bn0 = nn.BatchNorm1d(256)
@@ -83,7 +85,7 @@ if __name__ == "__main__":
 
     os.makedirs("models", exist_ok=True)
 
-    # Automatically infer bit-width from filename if encoded, or use explicit arguments
+    #infer bw from fn if poss.
     w_bits = args.weight_bits
     a_bits = args.act_bits
     fn_lower = args.filename.lower() if args.filename else ""
@@ -98,7 +100,7 @@ if __name__ == "__main__":
     elif "w1a2" in fn_lower:
         w_bits, a_bits = 1, 2
 
-    # Dataset parameter
+
     tf_dataset_labels = [
         "unknown",
         "down",
@@ -126,7 +128,7 @@ if __name__ == "__main__":
     print(f"Device: {device} | Configuration: W{w_bits}A{a_bits}")
     model = KWS(weight_bit_width=w_bits, act_bit_width=a_bits).to(device)
 
-    # Load and split training data
+    #training data
     data = np.load("data/kws_train_X.npy")
     labels = np.load("data/kws_train_Y.npy")
     X_train, X_val, y_train, y_val = train_test_split(
@@ -206,7 +208,8 @@ if __name__ == "__main__":
             train_loss_list.append(train_loss)
             train_acc_list.append(train_acc)
 
-            # Testing the model on validation set
+
+            # validation set run
             total = 0
             correct = 0
             val_loss = 0.0
@@ -242,7 +245,6 @@ if __name__ == "__main__":
                 )
             )
 
-        # Save accuracy and loss history
         history = {
             "train_loss": train_loss_list,
             "train_acc": train_acc_list,
@@ -251,7 +253,6 @@ if __name__ == "__main__":
         }
         np.save("models/" + args.filename + "_history.npy", history)
 
-        # Plot and save visualization
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
         ax1.plot(range(1, args.epochs + 1), train_acc_list, label="Train Accuracy", marker="o")
         ax1.plot(range(1, args.epochs + 1), val_acc_list, label="Val Accuracy", marker="s")
