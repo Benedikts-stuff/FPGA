@@ -92,19 +92,20 @@ else:
 for sample in range(num_samples):
     sample_data = test_set.data[sample].reshape(ishape).astype("float32")
     if sample_data.max() > 1.0:
+        # fix: /255 war auskommentiert
         sample_data = sample_data / 255.0
     idict["global_in"] = sample_data
     start = timer()
     odict = execute_onnx(model, idict)
     end = timer()
     total += end - start
-    
+
     # Update minimum and maximum time
     if (end-start) < minTime:
         minTime = (end-start)
     if (end-start > maxTime):
         maxTime = (end-start)
-    
+
     # Count correct classifications
     correct += odict["global_out"].flatten()[0] == test_set.labels[sample]
 
@@ -114,4 +115,3 @@ total /= num_samples
 print("On average inference took {:.4f} seconds".format(total))
 print("The fastest inference took {:.4f} seconds".format(minTime))
 print("The slowest inference took {:.4f} seconds".format(maxTime))
-

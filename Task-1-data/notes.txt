@@ -1,3 +1,4 @@
+- Changed: model_float_32, model_quant, speechcommands_dataset, test
 - QAT und PTQ
 - Google speech Speech Commands v0.2
 - 80/20 training test split
@@ -33,4 +34,12 @@
     python test.py --model models/kws_w4a4.onnx --samples -1
     python test.py --model models/kws_w2a2.onnx --samples -1
 
--
+- Die Berechneten kennzahlen kommen aus
+    - Model size: gespeicherte Dateigröe der .pt oder .onnx dateien mit "ls -lh"
+    - trainings dauer: direkt über terminal mit "time" command, also "time python model_float32.py kws_float32 --train --epochs 15 --lr 0.001 --bsize 256" zB
+    - Val acc. : Als verlauf in die history.npy gelogged und geplotted.
+    - Test acc. : printed in cli wenn man --train weglässt.
+    - Total BOPS und Total weight bits: Kann man mit onnx tool direkt bestimmtn mit "qonnx-inference-cost models/<name>.onnx --preprocess=True --discount-sparsity=False"
+    - Latenz: python test.py --model models/<name>.onnx --samples -1
+
+- Während das FP32-CNN die höchste Test-Genauigkeit erreicht (96,30 %), erzielen die quantisierten MLP-Modelle (W8A8, W4A4, W2A2) weiterhin über 84 % Genauigkeit bei bis zu 4.975× weniger BOPS und rund 33× geringerem Gewichtsspeicher (bis 55 KB), wohingegen die gemessene CPU-Latenz wegen fehlender Sub-Byte-Hardwareunterstützung und QONNX-Interpreter-Overhead nahezu konstant bleibt (~19,5–20,1 ms).
