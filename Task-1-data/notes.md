@@ -9,7 +9,7 @@
   • **results/kws_w2a2_accuracy.png**: Genauigkeitskurven des W2A2-Modells.
   ──────
 
-## 2. Geänderten Dateien
+## 2. Geänderte Dateien
 
 ### 1. model_float32.py
 

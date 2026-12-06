@@ -12,45 +12,61 @@ import matplotlib.pyplot as plt
 
 class KWS_Float(Module):
     def __init__(self):
-        super(KWS_Float, self).__init__()
+        super().__init__()
 
-        # Model definition: Convolutional architecture for (1, 10, 49) spectrogram features
+        # Input (1, 10, 49)
         self.features = nn.Sequential(
             nn.Conv2d(1, 32, kernel_size=3, padding=1),
+            # (32, 10, 49)
             nn.BatchNorm2d(32),
+            # ''
             nn.ReLU(),
+            # ''
             nn.Conv2d(32, 32, kernel_size=3, padding=1),
+            # (32, 10, 49)
             nn.BatchNorm2d(32),
+            # ''
             nn.ReLU(),
+            # ''
             nn.MaxPool2d(2),
+            # (32, 5, 24)
             nn.Dropout(0.2),
-
+            # ''
             nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            # (64, 5, 24)
             nn.BatchNorm2d(64),
+            # ''
             nn.ReLU(),
+            # ''
             nn.Conv2d(64, 64, kernel_size=3, padding=1),
+            # (64, 5, 24)
             nn.BatchNorm2d(64),
+            # ''
             nn.ReLU(),
+            # ''
             nn.MaxPool2d(2),
+            # (64, 2, 12)
             nn.Dropout(0.2),
+            # ''
         )
 
-        # After two (2, 2) max pools on (10, 49): shape becomes (64, 2, 12) = 1536
+        # Feed into Fully con. NN -> 64 * 2 * 12 = 1536 inputs
         self.classifier = nn.Sequential(
             nn.Linear(64 * 2 * 12, 256),
             nn.BatchNorm1d(256),
             nn.ReLU(),
             nn.Dropout(0.3),
+            # 10 + unknown mean 11 classes
             nn.Linear(256, 11)
         )
 
     def forward(self, x):
-        # Reshape to (batch_size, 1, 10, 49)
+        # Reshape -> (batch_size, 1, 10, 49)
         x = x.view(-1, 1, 10, 49)
-        # Normalize from [0, 1] to [-1, 1]
         x = 2.0 * x - 1.0
         x = self.features(x)
-        x = x.view(x.size(0), -1)
+        # Flattin everyhting from axis 1 so i keep the batch size
+        x = torch.flatten(x, 1)
         x = self.classifier(x)
         return x
 
@@ -97,7 +113,6 @@ if __name__ == "__main__":
         "yes",
     ]
 
-    # class for preprocessed KWS data
     from torchvision import transforms
     from speechcommands_dataset import SpeechCommandsDataset
     from sklearn.model_selection import train_test_split
@@ -115,6 +130,7 @@ if __name__ == "__main__":
     X_train, X_val, y_train, y_val = train_test_split(
         data, labels, test_size=0.2, random_state=random_seed
     )
+    #transforms lazy when getitem is called i.e. on access
     train_set = SpeechCommandsDataset(
         X_train, y_train, transform=transforms.Compose([transforms.ToTensor()])
     )
@@ -129,7 +145,7 @@ if __name__ == "__main__":
         data_test, labels_test, transform=transforms.Compose([transforms.ToTensor()])
     )
 
-    # Encapsulate data into dataloader form
+    # init dataloader for training, val and test
     train_loader = torch.utils.data.DataLoader(
         dataset=train_set, batch_size=bsize, shuffle=True
     )
@@ -140,13 +156,10 @@ if __name__ == "__main__":
         dataset=test_set, batch_size=bsize, shuffle=False
     )
 
-    # Standard CrossEntropyLoss for speech commands classification
     error = torch.nn.CrossEntropyLoss().to(device)
 
-    # Optimizer
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
 
-    # Learning rate scheduler
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
 
     if args.train:
@@ -187,7 +200,6 @@ if __name__ == "__main__":
             train_loss_list.append(train_loss)
             train_acc_list.append(train_acc)
 
-            # Validation
             val_loss = 0.0
             val_correct = 0
             val_total = 0
@@ -211,7 +223,6 @@ if __name__ == "__main__":
             val_loss_list.append(val_loss)
             val_acc_list.append(val_acc)
 
-            # Save the model with highest accuracy
             if val_acc > highestAcc:
                 highestAcc = val_acc
                 torch.save(obj=model.state_dict(), f="models/" + args.filename + ".pt")
@@ -269,7 +280,6 @@ if __name__ == "__main__":
         print(f"Exported model to models/{args.filename}.onnx")
 
     else:
-        # Testing the model
         total = 0
         correct = 0
         loss = 0.0
