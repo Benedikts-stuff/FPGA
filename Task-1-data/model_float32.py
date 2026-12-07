@@ -266,7 +266,7 @@ if __name__ == "__main__":
         plt.close()
         print(f"Accuracy plot saved to {plot_path}")
 
-        # Brevitas ONNX export
+        # export in onnx format
         print("Exporting best model to ONNX...")
         model.load_state_dict(
             torch.load(

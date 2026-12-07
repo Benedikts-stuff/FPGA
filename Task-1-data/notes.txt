@@ -6,7 +6,7 @@
 - CE loss default, regularization bisschen dropout und maxpooling
 - classes = (’down’, ’go’, ’left’, ’no’, ’off’, ’on’, ’right’, ’stop’, ’up’, ’yes’) AND 'unknown'
 - Shape is (1,1,490) 1 channel, 1 row, 490 columns in UINT8
-- Reshape to (1, 10, 490) to process with CNN. Otherwise sample 49 would be next to 50 even though they belong to 2 different frequency bands.
+- Reshape to (1, 10, 49) to process with CNN. Otherwise sample 49 would be next to 50 even though they belong to 2 different frequency bands.
 - in model_float32 dann Conv architecture für shape (1, 10, 49) gefolgt von FFN fÜr classification
 - Warum diese architektur: CNN wegen der Spektrogramm Struktur. Bei (1,10,49) sind das basically bilder. Dann Klassiche VGG blöcke. Nur 2 mal maxpooling damit wir keine info velrieren. Bei 3 maxpools wäre die Frequenz achse 1. BatchNorm und Dropout für regularisierung um overfitting zu verhindern. Zum schluss kleiner classifier mit einer hidden layer da es nicht mehr gebraucht hat und das modell kompakt sien soll.
 - argparser default werte minimal angepasst.

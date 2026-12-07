@@ -148,7 +148,7 @@ if __name__ == "__main__":
         data, labels, transform=transforms.Compose([transforms.ToTensor()])
     )
 
-    # encapsulate data into dataloader form
+    # encapsulte data into dataloader form
     train_loader = torch.utils.data.DataLoader(
         dataset=train_set, batch_size=bsize, shuffle=True
     )
